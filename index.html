@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HLDYS 마스터 일정</title>
+<meta name="claude:search" content="2026년 12월부터 2027년 6월까지 전시회, 해외 출장, 브랜드 후속 업무를 한 장에 모은 실무용 마스터 일정판. 맨 위 가로 타임라인에 전시·출장·생산 마감이 그려지고, 아래에 완료·해야 할 일·밀리는 일, 미루면 안 되는 TOP 10, 이번 주 날짜별 계획, 전시회별 준비 현황, 브랜드 트래커, 출장표, 상반기 로드맵이 이어진다. 체크박스로 진행을 표시하는 프로젝트 관리 보드.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a project office board for a 4-person team, dense and exact
+   IDEA the printed season wall-planner pinned above the desk: one ruled strip of months, red marks for what can't move
+   PICTURE a full-width Dec→Jun timeline strip with lanes (국내 전시 / 해외 전시·출장 / 공급·생산 / 결정 마감) and a today line
+   COLOUR white ground, black ink, HLDYS red #cb0f1e for deadlines and today, one warm grey; night #121010
+   TYPE Archivo wide 800 for dates and figures + IBM Plex Sans KR
+   LAYOUT title and finding across the top, timeline full width beneath, then sections in one column with tables; phone: strip scrolls sideways, tables stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121010);--ink:light-dark(#141212,#f1eeee);--mute:light-dark(#625b5b,#a99f9f);--line:light-dark(#e3dede,#332d2d);--soft:light-dark(#f5f2f1,#1c1818);--red:light-dark(#cb0f1e,#ff5964);--redsoft:light-dark(#fbe7e8,#3a1719);--ok:light-dark(#1d7349,#6fd09d);--oksoft:light-dark(#e2f2e8,#173024);--warn:light-dark(#9a5700,#f2b35c);--warnsoft:light-dark(#fbeed8,#372912);--blue:light-dark(#2f4b8a,#9fb6ea);--bluesoft:light-dark(#e6ebf6,#1e2638)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0}
+.num{font-family:Archivo,"IBM Plex Sans KR",sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute);font-size:14px}
+.top{border-top:8px solid var(--red)}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.lede{font-size:18px;margin-top:12px;max-width:62ch}
+.lede b{color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:0;border-top:2px solid var(--ink)}
+.fg{padding:10px 12px 4px 0;border-right:1px solid var(--line)}
+.fg:last-child{border-right:0}
+.fg .num{font-size:clamp(28px,3.2vw,40px);line-height:1;display:block;white-space:nowrap}
+.fg.k .num{color:var(--red)}
+.fg span{font-size:13px;color:var(--mute);display:block;margin-top:4px}
+.scroll{overflow-x:auto}
+.tl{position:relative;min-width:820px;margin-top:26px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.row>span{font-size:13px;color:var(--mute);padding:6px 8px 0 0;font-weight:600}
+.months{display:grid;grid-template-columns:var(--cols)}
+.months div{font-size:13px;font-weight:600;padding:6px;border-left:1px solid var(--line)}
+.trk{position:relative;height:56px}
+.bar{position:absolute;height:18px;border-radius:3px;background:var(--ink)}
+.r0{top:7px}.r1{top:31px}
+.bar.dom{background:var(--red)}
+.bar.trip{background:var(--blue)}
+.bar.sup{background:var(--soft);border:1px solid var(--mute)}
+.bar.opt{background:var(--bg);border:1.5px dashed var(--ink)}
+.bl{position:absolute;font-size:12px;line-height:18px;white-space:nowrap;font-weight:600}
+.bl.lft{transform:translateX(-100%)}
+.pin{position:absolute;width:2px;height:18px;background:var(--red)}
+.pl{color:var(--red)}
+.ovl{position:absolute;left:110px;right:0;top:0;bottom:0;pointer-events:none}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.today b{position:absolute;top:-22px;left:-12px;font-size:12px;color:var(--red);white-space:nowrap}
+nav.sec{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px)}
+nav.sec a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line);min-height:36px;display:inline-flex;align-items:center}
+nav.sec a:hover,nav.sec a:focus-visible{border-color:var(--red);color:var(--red)}
+section.band{border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin-bottom:16px;max-width:75ch}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.col{border-top:3px solid var(--ink);padding-top:10px}
+.col.r{border-color:var(--red)}
+.col.g{border-color:var(--ok)}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.l li small{display:block;color:var(--mute);font-size:13px}
+.who{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);margin-left:4px;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-done{background:var(--oksoft);color:var(--ok)}
+.p-doing{background:var(--bluesoft);color:var(--blue)}
+.p-todo{background:var(--redsoft);color:var(--red)}
+.p-check{background:var(--warnsoft);color:var(--warn)}
+.p-plan{background:var(--soft);color:var(--mute);border:1px dashed var(--mute)}
+.p-ref{background:var(--soft);color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+tr.key td{background:var(--redsoft)}
+tr.past td{color:var(--mute)}
+.top10{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.t10{border:1px solid var(--line);border-left:4px solid var(--red);padding:14px 16px;border-radius:4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.t10 .n{font-size:34px;line-height:1;color:var(--red)}
+.t10 h3{margin:2px 0 6px}
+.t10 dl{margin:0;display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:3px 8px;font-size:14px}
+.t10 dt{color:var(--mute)}
+.t10 dd{margin:0}
+.t10 .dl{grid-column:1/-1;font-size:13px;margin-top:6px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.day{border-top:3px solid var(--ink);padding-top:8px}
+.day.k{border-color:var(--red)}
+.day h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.day h3 .num{font-size:22px}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-bottom:1px solid var(--line)}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:15px}
+.ck input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--red)}
+.ck input:checked+span{color:var(--mute);text-decoration:line-through}
+.ck small{display:block;color:var(--mute);font-size:13px;text-decoration:none}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.opt{border:1px solid var(--line);padding:14px;border-radius:4px}
+.opt.rec{border:2px solid var(--ink)}
+.opt h3 .pill{margin-left:6px}
+.opt ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.months2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.mo{border-top:3px solid var(--ink);padding-top:8px}
+.mo h3 .num{font-size:22px;margin-right:6px}
+.mo ul{margin:0;padding-left:18px;font-size:14.5px}
+.mo li{margin-bottom:5px}
+.mo li b{color:var(--red);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--mute);align-items:center}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+footer{font-size:13px;color:var(--mute)}
+footer a{color:var(--mute)}
+a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(max-width:900px){.head{grid-template-columns:1fr}.cols3,.months2,.opts{grid-template-columns:1fr}.top10{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px}.t10 dl{grid-template-columns:4.6em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>HLDYS 마스터 일정 2026.12 – 2027.6</h1>
+    <p class="lede" id="lede">부스 설치까지 <b>D-7</b>. 이번 주(12/10~12/16)에 끝내지 않으면 돈이나 기회를 잃는 일이 5개 있습니다. 1월 파리 메종오브제와 밀라노 홈은 날짜가 겹치지 않고, 이미 발권한 1/17 밀라노 출국편과만 부딪힙니다.</p>
+   </div>
+   <div class="figs" id="figs"></div>
+  </div>
+  <div class="scroll"><div class="tl" id="tl"></div></div>
+  <div class="legend"><span><i style="background:var(--red)"></i>국내 전시</span><span><i style="background:var(--blue)"></i>해외 전시·출장</span><span><i style="background:var(--ink)"></i>확정된 해외 전시(참관 미정)</span><span><i style="border:1px dashed var(--mute)"></i>참가 여부 미정</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>공급·생산</span><span><i style="background:var(--red);width:2px"></i>결정·마감</span></div>
+ </div>
+</header>
+
+<nav class="sec" aria-label="섹션"><div class="wrap">
+ <a href="#status">단톡 정리</a><a href="#top10">TOP 10</a><a href="#week">이번 주</a><a href="#december">12월 체크리스트</a><a href="#calendar">마스터 캘린더</a><a href="#fairs">전시회 현황</a><a href="#brands">브랜드</a><a href="#trip">해외 출장</a><a href="#roadmap">상반기 로드맵</a><a href="#scout">추천 전시</a>
+</div></nav>
+
+<section class="band" id="status"><div class="wrap">
+ <h2>12/3~12/9 단톡 정리: 끝난 일 14건, 남은 일 13건, 계속 밀리는 일 12건</h2>
+ <p class="sub">단톡방, 11/24 전시·연말 보드, 11/30 박람회 현황판, 11/25 종합보고서를 맞춰 봤습니다. '계속 밀리는 일'은 보드에 마감일이 두 번 이상 잡혔는데 끝났다는 기록이 없는 항목입니다. 끝났는데 기록만 빠진 것이면 체크해서 지워 주세요.</p>
+ <div class="cols3">
+  <div class="col g"><h3>끝난 일</h3><ul class="l" id="done"></ul></div>
+  <div class="col"><h3>해야 할 일 <span class="mute">단톡에서 새로 나온 것</span></h3><ul class="l" id="todo"></ul></div>
+  <div class="col r"><h3>계속 밀리는 일 <span class="mute">처음 잡힌 날 → 지금</span></h3><ul class="l" id="late"></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="top10"><div class="wrap">
+ <h2>미루면 안 되는 일 TOP 10</h2>
+ <p class="sub">실제 마감일과 그 일을 먼저 해야 다음 일이 풀리는지를 기준으로 줄 세웠습니다. 위에서부터 마감이 빠른 순서입니다.</p>
+ <div class="top10" id="t10"></div>
+</div></section>
+
+<section class="band" id="week"><div class="wrap">
+ <h2>이번 주 실행 계획: 내일(12/10)부터 설치일(12/16)까지</h2>
+ <p class="sub">출근해서 위에서부터 하면 되도록 날짜별로 쪼갰습니다. 담당은 12/7 역할 재정비 기준입니다(해외: 수출입·출장, 국내MD: 재고·주문, 마케팅: 콘텐츠·자사몰, 총괄: 결정). 체크 표시는 이 브라우저에만 저장됩니다.</p>
+ <div class="days" id="days"></div>
+</div></section>
+
+<section class="band" id="december"><div class="wrap">
+ <h2>12월 실행 체크리스트: 전시 이후 12/17~12/31</h2>
+ <p class="sub">12/24부터 유럽, 12/25부터 이탈리아가 사실상 멈춥니다. 유럽에 받아야 할 답과 예약은 12/22~23 안에 끝내는 것으로 잡았습니다.</p>
+ <div class="days" id="dec"></div>
+</div></section>
+
+<section class="band" id="calendar"><div class="wrap">
+ <h2>마스터 캘린더: 2026년 12월 ~ 2027년 6월</h2>
+ <p class="sub">확정은 공문·예약·브랜드 회신으로 확인된 것, 확인 필요는 기록끼리 다르거나 아직 공지 전인 것, 제안은 날짜가 없어 역산해서 넣은 추천 마감입니다.</p>
+ <div class="scroll"><table class="stack" id="cal"><thead><tr><th>날짜</th><th>일정</th><th>구분</th><th>상태</th><th>메모</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="fairs"><div class="wrap">
+ <h2>전시회별 준비 현황: 12월 코엑스는 절반쯤, 1월 밀라노는 항공만 끝났음</h2>
+ <p class="sub">항목 12개 기준입니다. 진행률은 완료 1점, 진행 중 0.5점으로 셌습니다. 해당 없는 항목은 빼고 계산했습니다.</p>
+ <div class="scroll"><table id="fairtbl"></table></div>
+ <div class="opts" id="fairnotes"></div>
+</div></section>
+
+<section class="band" id="brands"><div class="wrap">
+ <h2>브랜드별 업무 트래커</h2>
+ <p class="sub">이미 끝낸 일은 다시 할 일로 올리지 않았습니다. 기록이 없는 브랜드(VITO(S), DOIY, LRNCE)는 '확인 필요'로 두었습니다. Eat My Socks는 11/25 보고서 기준으로 환불 처리돼 재고가 0이라, '입고·판매'로 진행하는 건지 먼저 확인이 필요합니다.</p>
+ <div class="scroll"><table class="stack" id="brandtbl"><thead><tr><th>브랜드</th><th>현재 단계</th><th>남은 업무</th><th>상대에게 확인할 것</th><th>마감</th><th>우선순위</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="trip"><div class="wrap">
+ <h2>해외 출장: 밀라노는 항공만 확정, 숙소는 아직 미예약</h2>
+ <p class="sub">KE927/KE928, 3명 발권 완료(출장 CRM 11/19 기록). 숙소, 배지, Bitossi 공장 방문 날짜, 예산은 기록이 없습니다.</p>
+ <div class="scroll"><table class="stack" id="triptbl"><thead><tr><th>항목</th><th>내용</th><th>상태</th><th>다음 액션 · 담당</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:26px">날짜별 동선 <span class="mute">제안. 확정된 것은 1/17·1/22·1/25뿐입니다</span></h3>
+ <div class="scroll"><table class="stack" id="itin"><thead><tr><th>날짜</th><th>오전</th><th>오후</th><th>비고</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:26px">파리 메종오브제(1/14~18)는 어떻게 할까</h3>
+ <p>두 전시는 겹치지 않습니다. M&amp;O는 1/18(월)에 끝나고 Milano Home은 1/21(목)에 열립니다. 부딪히는 건 1/17 밀라노행 항공권입니다. 파리를 가려면 최소 1명은 1/13 전에 출국해야 하고, 그 사람은 12/16~1/26 사이에 사무실에 있는 날이 크게 줄어듭니다.</p>
+ <div class="opts" id="moopts"></div>
+</div></section>
+
+<section class="band" id="roadmap"><div class="wrap">
+ <h2>2027 상반기 로드맵: 전시 2~3개월 전부터 거꾸로 계산</h2>
+ <p class="sub">빨간 글씨는 지나면 할인이나 생산 슬롯이 사라지는 마감입니다. 유럽 브랜드 발주는 입고까지 6~8주, 중국 공장은 춘절(2/5~2/13 공식 연휴, 실제로는 1월 넷째 주~2/20경) 동안 멈추는 것으로 계산했습니다.</p>
+ <div class="months2" id="rm"></div>
+</div></section>
+
+<section class="band" id="scout"><div class="wrap">
+ <h2>HLDYS 방향에 맞는 추천 전시</h2>
+ <p class="sub">기준은 11/25 소싱 전략(텍스타일 1순위, 앵커 브랜드 2순위)과 4명 팀이 상반기에 실제로 갈 수 있는지입니다. 날짜는 공식 발표를 확인한 것만 적고, 나머지는 '통상 시기'로 표시했습니다.</p>
+ <div class="scroll"><table class="stack" id="scouttbl"><thead><tr><th>전시</th><th>날짜 · 장소</th><th>왜 맞는가</th><th>권장</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p>2026-12-09(수) 기준. 출처: 단톡방 12/3~12/9, HLDYS 전시·연말 업무 보드(11/24), 박람회·12월 현황판(11/30), 종합 보고서(11/25), Italy Trip 2027 CRM, 홈·테이블데코페어 현장 안내서·2027 참가 공문, 2027 International Trade Fair Schedule, 서울리빙디자인페어 2027 전시계획서. 해외 전시 날짜는 공식 사이트로 확인했습니다: <a href="https://www.maison-objet.com/en/paris">Maison&amp;Objet</a>, <a href="https://www.tradefairdates.com/MILANO+HOME-M13152/Rho.html">Milano Home</a>, <a href="https://www.salonemilano.it/en/articles/salone-del-mobile-2027-dates">Salone del Mobile</a>, <a href="https://ambiente.messefrankfurt.com/frankfurt/en/press/press-releases/ambiente/creating-markets-together.html">Ambiente</a>.</p>
+ <p style="margin-top:6px">체크 표시는 이 브라우저에만 저장됩니다. 공개용 요약본이라 금액·계약 조건·개인 정보는 뺐습니다.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P={done:["p-done","완료"],doing:["p-doing","진행 중"],todo:["p-todo","미착수"],check:["p-check","확인 필요"],plan:["p-plan","제안"],fix:["p-done","확정"],ref:["p-ref","참고"],dec:["p-todo","결정 필요"]};
+const pill=k=>`<span class="pill ${P[k][0]}">${P[k][1]}</span>`;
+const who=w=>w?w.split(",").map(x=>`<span class="who">${esc(x)}</span>`).join(""):"";
+const now=new Date();const T=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+const ut=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};
+const dd=s=>Math.round((ut(s)-T)/864e5);
+const dtag=n=>n>0?"D-"+n:n===0?"D-DAY":"D+"+(-n);
+
+/* headline figures */
+const F=[["2026-12-16","부스 설치 12/16(수)",1],["2026-12-17","코엑스 개막 12/17(목)",0],["2027-01-17","밀라노 출국 1/17(일)",0],["2027-04-13","Salone 개막 4/13(화)",0]];
+$("figs").innerHTML=F.map(([d,l,k])=>`<div class="fg${k?" k":""}"><span class="num">${dtag(dd(d))}</span><span>${l}</span></div>`).join("");
+const ds=dd("2026-12-16");$("lede").querySelector("b").textContent=dtag(ds);
+
+/* timeline */
+const S="2026-12-01",E="2027-07-01",span=(ut(E)-ut(S))/864e5;
+const x=d=>((ut(d)-ut(S))/864e5/span*100).toFixed(2)+"%";
+const w=(a,b)=>(((ut(b)-ut(a))/864e5+1)/span*100).toFixed(2)+"%";
+const MO=[["12월",31],["1월",31],["2월",28],["3월",31],["4월",30],["5월",31],["6월",30]];
+/* lane items: [start,end,label,kind,row]; pins: [date,label,row] */
+const L=[
+ ["국내 전시",[["2026-12-16","2026-12-20","코엑스 홈·테이블데코페어 12/16~20","dom",0],["2027-02-24","2027-03-01","서울리빙디자인페어(참가·일정 미정)","opt",0],["2027-06-03","2027-06-06","더 메종(미정)","opt",0]]],
+ ["해외 전시·출장",[["2027-01-14","2027-01-18","파리 M&O(미정)","opt",0],["2027-01-17","2027-01-25","밀라노 출장 1/17~25","trip",1],["2027-04-13","2027-04-18","Salone·Euroluce","ink",0]]],
+ ["공급·생산",[["2026-12-24","2027-01-06","유럽 연말 휴무","sup",0],["2027-01-25","2027-02-20","중국 춘절 정지","sup",1],["2027-03-01","2027-04-30","Kaan 2차 오더","sup",0]]],
+ ["결정·마감",[["2026-12-19","2027 현장신청",0],["2027-01-08","춘절 전 발주",1],["2027-01-31","Salone 숙소",0],["2027-03-31","더메종 조기",1],["2027-04-15","Sorekara 갱신",0]]]
+];
+const lab=(left,txt,row,cls)=>{const lft=parseFloat(left)>80;return `<span class="bl r${row}${lft?" lft":""} ${cls||""}" style="left:calc(${left} ${lft?"- 4px":"+ 4px"})">${esc(txt)}</span>`};
+let h=`<div class="row"><span></span><div class="months" style="--cols:${MO.map(m=>m[1]+"fr").join(" ")}">${MO.map(m=>`<div>${m[0]}</div>`).join("")}</div></div>`;
+h+=L.map(([n,items])=>`<div class="row"><span>${n}</span><div class="trk">${items.map(it=>{if(it.length===3){return `<div class="pin r${it[2]}" style="left:${x(it[0])}"></div>${lab(x(it[0]),it[1],it[2],"pl")}`}const a=x(it[0]),b=(parseFloat(x(it[0]))+parseFloat(w(it[0],it[1]))).toFixed(2)+"%";return `<div class="bar r${it[4]} ${it[3]}" style="left:${a};width:${w(it[0],it[1])}" title="${esc(it[2])}"></div>${parseFloat(a)>80?lab(a,it[2],it[4]):lab(b,it[2],it[4])}`}).join("")}</div></div>`).join("");
+if(ut(S)<=T&&T<ut(E)){h+=`<div class="ovl"><div class="today" style="left:${((T-ut(S))/864e5/span*100).toFixed(2)}%"><b>오늘</b></div></div>`}
+$("tl").innerHTML=h;
+
+/* status columns */
+const DONE=[
+ ["12/3","소개 카드뉴스 업로드, 캡션 한·영 정리, 스토리 하이라이트 교체","마케팅"],
+ ["12/4","전기용품 대행수수료 입금","해외"],
+ ["12/4","E&S Tiki 조명 입고, USB-C 케이블 누락 E&S에 통보","해외"],
+ ["12/4","wb form Ulm 스툴 스위스 통관 완료(다음 주 도착 예정)","해외"],
+ ["11/24","참가사 출입증 신청",""],
+ ["12/7","Eastern Edition Zoom(Arrakis) 진행","해외"],
+ ["12/7","역할 재정비, Anatole 우산 증정 수량·Sorekara 이벤트 확정",""],
+ ["12/7","Phaidon 도서 도착, 비닐 진공포장 맡김","해외"],
+ ["12/8","신규 주문 처리·택배 접수 인수인계(계획 12/9보다 하루 빠름)","해외,국내MD"],
+ ["12/8","전체 재고 엑셀(요약·상품별·옵션별·미등록) NAS 저장, 판매가 정리, 서점 3사 가격 비교","해외"],
+ ["12/8","신규 화장품 브랜드 수입 서류 요청 메일, 부스 초대","해외"],
+ ["12/8","포트폴리오 영상·릴스 가이드 NAS 공유","마케팅"],
+ ["12/9","에코백 1,000장 생산 완료(하루 앞당김)","해외"],
+ ["12/9","자사몰 Webflow 1차 화면(hldys.webflow.io)","마케팅"]
+];
+const TODO=[
+ ["12/10","발렉스 방문·계약: Bitossi 외 상품도 넣을 수 있게","국내MD"],
+ ["12/10","촬영팀 12/17 개막일 섭외 여부, 대본·인터뷰 자료 기한 회신(12/4 질문 미답)","마케팅,총괄"],
+ ["12/10","에코백 포워더 출고일·한국 도착일 받기(12/14 전 도착 필요)","해외"],
+ ["즉시","관세·관세청 수수료 납부(12/4 요청 → 12/7 재요청)","해외"],
+ ["12/10~11","Lehni(스위스) 영상통화","해외"],
+ ["12/10","파우치 필요 여부(판매 포장용/진열·보관용)","국내MD"],
+ ["12/11","Sorekara Weekly Clock 신규 100개 검수, 선물용 수량 결정","국내MD"],
+ ["12/11","Phaidon 원산지(브랜드 영국, 책은 중국 표기) 확인 후 상세 표기","국내MD"],
+ ["12/11","자사몰 도메인 연결 확인, 메인 문구 재배치","마케팅"],
+ ["박람회 후","결제수단(네이버페이·카카오·토스) 플랫폼 이전 시 유효 여부","총괄,마케팅"],
+ ["박람회 후","화장품 브랜드: 서류 회신 → 관세사 확인 → 수입 요건 검토","해외"],
+ ["12/22","미러·액세서리 브랜드 첫 주문 여부","해외,총괄"],
+ ["대기","포르투갈 텍스타일 OEM/ODM 담당자 연락 오면 후보 받기","해외"]
+];
+const LATE=[
+ ["Solari 팔로업","11/23 → 11/27 → 12/9~10","3번째 연기. 회신이 아직 없음"],
+ ["반출 리스트·판매 수량 확정","12/5 → 12/10","12/7 회의에서도 '남은 일'"],
+ ["토스 단말기 상품 등록·테스트 결제","11/24주 → 12/4 → 미완","12/7 회의에서도 '남은 일'"],
+ ["현장 근무표·역할 분담","12/2 → 기록 없음","설치·철수 인원 포함"],
+ ["밀라노 숙소 예약","11/19(P1) → 미예약","초청 3박 적용 여부부터 확인"],
+ ["한국 브랜드 샘플 요청","12/1~10 → 기록 없음","출장 CRM 샘플 목록이 비어 있음"],
+ ["출장 서류 확인","12/11 마감 → 기록 없음",""],
+ ["Mifuko 판매가·네이버 등록","11/19 → 11/30 → 미완","13상품 20 SKU"],
+ ["인쇄물(가격표·POP·리플렛) 발주","11/30주 → 기록 없음",""],
+ ["원가 입력·마진 가이드","11/25 → 12/8 다시 언급","인보이스는 월별 정리 완료"],
+ ["E&S 결제 건","11/25 → 확인 필요","Tiki 도착으로 보아 처리됐을 수 있음"],
+ ["wb form 인보이스 정정","11/25 → 확인 필요","확인 필요"]
+];
+$("done").innerHTML=DONE.map(([d,t,o])=>`<li>${esc(t)}${who(o)}<small>${esc(d)}</small></li>`).join("");
+$("todo").innerHTML=TODO.map(([d,t,o])=>`<li>${esc(t)}${who(o)}<small>${esc(d)}</small></li>`).join("");
+$("late").innerHTML=LATE.map(([t,d,n])=>`<li><b>${esc(t)}</b><small>${esc(d)}${n?" · "+esc(n):""}</small></li>`).join("");
+
+/* top 10 */
+const T10=[
+ ["출장 서류(여권) 유효기간 확인·갱신","2026-12-11","쉥겐 입국은 출국일 기준 여권 잔여 유효기간 요건이 있습니다.","출장 자체가 막히고 항공권 변경 비용이 생깁니다.","구청 여권과, 항공사","유효기간 확인 후 필요하면 즉시 신청, 항공권 여권 정보 수정","해외"],
+ ["관세·관세청 수수료 납부","2026-12-10","12/4에 요청받았고 12/7에 다시 요청이 왔습니다. 5분이면 끝납니다.","미납이 쌓이면 다음 통관(wb form 스툴 등)이 붙잡힐 수 있습니다.","관세사","오늘 납부하고 단톡에 완료 남기기","해외"],
+ ["발렉스 계약 범위","2026-12-10","Bitossi 외 상품도 열어두자는 의견이 나왔고, 계약에 넣기로 했습니다.","Bitossi만으로 계약하면 다른 상품을 추가할 때마다 다시 계약해야 합니다.","발렉스 담당자","계약서에 '추가 브랜드·품목은 부속 합의로 추가' 조항 요청","국내MD,총괄"],
+ ["반출 리스트·판매 수량 확정 → 토스 등록","2026-12-11","가격표, 토스 등록, 박스 포장, 네이버 재고 차감이 모두 이 리스트를 기다립니다.","12/16 설치 당일 가격과 재고가 엉키고 현장 판매가 누락됩니다.","내부(국내MD), 미도착 브랜드","12/10 리스트 확정, 12/11 토스 엑셀 업로드와 테스트 결제 1건","국내MD"],
+ ["에코백 1,000장 도착","2026-12-14","생산은 12/9에 끝났는데 포워더가 한국까지 일정이 빠듯하다고 했습니다.","현장 포장재가 없고, 4일 동안 판매 포장이 안 됩니다.","중국 공장, 포워더","12/10 출고일·ETA 받기, 12/14 도착이 어려우면 12/11에 임시 포장재 주문","해외"],
+ ["현장 근무표·촬영","2026-12-11","4명이 설치(12/16)부터 철수(12/20 밤)까지 붙어야 하고, 같은 기간 네이버 주문도 나가야 합니다. 촬영팀 질문(12/4)은 아직 답이 없습니다.","교대·식사·결제 담당이 비고, 촬영팀 자료가 늦으면 개막일 촬영이 어렵습니다.","총괄(결정), 촬영팀","12/10 초안(일자별 2~3명 + 사무실 주문 1명), 12/11 확정","총괄,마케팅"],
+ ["2027 홈·테이블데코페어·더메종 참가 결정","2026-12-16","현장 신청은 전시 기간에만 받고, 현장 30만 원 + 연속 참가 20만 원 할인과 위치 선점이 붙습니다. 전시가 끝나면 사라집니다.","부스당 최대 50만 원 할인과 좋은 자리를 놓칩니다. 계약금 40%는 1월 중순, 밀라노 출장 직전입니다.","총괄, 주최사 담당","12/16까지 go/no-go와 부스 수를 정하고 12/19~20 현장 접수","총괄"],
+ ["한국 브랜드 샘플 확보","2026-12-31","밀라노에서 Arrakis와 유럽 바이어에게 보여줄 샘플입니다. 요청(12/1~10)이 시작되지 않았고, 유럽은 12/24부터 멈춥니다.","샘플 없이 가면 수출 중개 쪽 출장 목적의 절반이 빠집니다.","Eastern Edition, 해비투스, FF Collective, 키임스튜디오","12/11까지 대상 3~5곳 확정과 요청 메일, 12/21~25 수령·검수","해외"],
+ ["밀라노 숙소·파리 M&O 결정","2026-12-22","숙소는 11/19부터 P1인데 미예약입니다. ITA 초청 3박(1/20부터, 확인 필요)이 어느 날짜에 붙는지에 따라 자비 숙박이 정해집니다.","전시 기간 밀라노 숙박비가 오르고, 유럽 휴무에 들어가면 1/4까지 답을 못 받습니다.","Milano Home 초청 담당, Arrakis","12/14 초청 3박 날짜 확인 메일, 12/22 숙소 예약과 M&O 결정","해외"],
+ ["중국 춘절 전 발주·결제","2027-01-08","춘절이 2/6이라 공장은 1월 넷째 주부터 멈춥니다. 2~3월에 필요한 물량은 1월 첫 주까지 넣어야 합니다.","3월 이후 입고로 밀려 2027 행사용 굿즈와 상반기 전시 물량이 비게 됩니다.","LoL·장패드·카라비너 공장","12/10 카라비너 마감 확인, 12/28~1/8 2~3월 물량 확정·결제","해외"]
+];
+$("t10").innerHTML=T10.map((t,i)=>`<div class="t10"><span class="num n">${i+1}</span><div><h3>${esc(t[0])}</h3><dl><dt>마감</dt><dd><b>${esc(t[1].slice(5).replace("-","/"))}</b> <span class="pill p-todo">${dtag(dd(t[1]))}</span></dd><dt>왜 지금</dt><dd>${esc(t[2])}</dd><dt>미루면</dt><dd>${esc(t[3])}</dd><dt>연락</dt><dd>${esc(t[4])}</dd><dt>다음 액션</dt><dd>${esc(t[5])}</dd></dl><p class="dl">담당${who(t[6])}</p></div></div>`).join("");
+
+/* checklists */
+let state={};try{state=JSON.parse(localStorage.getItem("hldys-master-v1")||"{}")||{}}catch(e){}
+const save=()=>{try{localStorage.setItem("hldys-master-v1",JSON.stringify(state))}catch(e){}};
+const WEEK=[
+ ["12/10","목",1,[["w1","출장자 여권 유효기간 확인, 필요 시 갱신 신청","","해외"],["w2","관세·관세청 수수료 납부","","해외"],["w3","에코백 포워더 출고일·ETA 받기","12/14 도착 불가면 임시 포장재","해외"],["w4","발렉스 방문·계약: Bitossi 외 상품 포함 조항","","국내MD,총괄"],["w5","반출 리스트·판매 수량 확정, 파우치 결정","HOUBI STILL LIFE 샘플 3개는 판매 제외","국내MD"],["w6","촬영팀 개막일 여부·대본 기한 회신","","마케팅"],["w7","Solari 팔로업 메일 + 전화","","해외"],["w8","카라비너 발주 완료 여부 확인(마감 12/10)","","해외"],["w9","근무표 초안: 12/16~12/20 일자별 인원 + 사무실 주문 담당","","해외"]]],
+ ["12/11","금",1,[["w10","토스 POS 엑셀 일괄 등록 + 테스트 결제 1건","","국내MD"],["w11","Sorekara 100개 검수, Phaidon 원산지 확인","","국내MD"],["w12","근무표·역할 확정","","총괄"],["w13","한국 브랜드 샘플 대상 3~5곳 확정, 요청 메일 발송","","해외"],["w14","Lehni 영상통화(목 또는 금)","","해외"],["w15","인스타 전시 콘텐츠 시작, 자사몰 도메인 확인","","마케팅"],["w16","전시 물량 사무실 도착 마감: 미도착은 부스에서 제외","Kitsch Kiosk·wb form 상태 확인","국내MD"],["w17","가격표·POP·응대 자료 인쇄 발주","","마케팅"]]],
+ ["12/14","월",0,[["w18","구역별 박스 포장, 박스 번호 라벨","","국내MD"],["w19","에코백 도착 확인","","해외"],["w20","Milano Home 초청 3박 날짜·배지 확인 메일","","해외"],["w21","2027 참가 go/no-go 안건 정리(부스 수, 예산, 할인 50만 원)","","해외,총괄"]]],
+ ["12/15","화",0,[["w22","네이버 재고에서 반출분 차감","현장 재고 보드 '온라인 잔여' 참고","국내MD"],["w23","wb form 스툴 수령 마감","","해외"],["w24","토스 재고 최종 대조, 단말기 충전, 영수증 용지","","국내MD"],["w25","근무자 리허설: 응대·결제·우산 증정 절차","","총괄"],["w26","리드매니저 접속 코드 메일 확인","유료 신청은 선택","마케팅"],["w27","운송 차량 확인: 12/16 13시 이후 2.5톤 이하만 진입","","국내MD"]]],
+ ["12/16","수",1,[["w28","10시 출입증 수령(로비 EXHIBITOR 데스크)","","해외"],["w29","반입·진열, 차량 16시 전 출차, 20시 전 작업 종료","20시 넘으면 시간당 100만 원","전원"],["w30","구역별 진열 사진, 현장 테스트 결제","","마케팅"],["w31","필요 시 스토어 배송 지연 공지","","국내MD"]]]
+];
+const DEC=[
+ ["12/17~20","목~일",1,[["d1","매일 마감: 현장 재고 보드 기록, 브랜드별 판매 확인","","국내MD"],["d2","바이어·MD 명함과 상담 내용 기록(브랜드·관심 품목·후속 날짜)","","해외"],["d3","현장 사진·릴스 업로드","","마케팅"],["d4","12/19~20 2027 전시 현장 신청(결정했을 때)","공문 12/17~20, 안내서 12/19~21로 서로 다름: 확인 필요","총괄"],["d5","12/20 19시 종료 후 철거, 24시까지","","전원"]]],
+ ["12/21~23","월~수",1,[["d6","네이버 재고 복원(복귀 수량), 토스 매출 리포트로 브랜드별 정산","","국내MD"],["d7","방문 바이어 감사·후속 메일","박람회 종료 후 48시간 안","해외"],["d8","유럽 브랜드 회신 마감(휴무 전): Solari, E&S 본 주문, HOUBI ATLAS","","해외"],["d9","밀라노 숙소 예약, 파리 M&O 참석 결정","","해외,총괄"],["d10","판매 결과 1장 요약: 브랜드별 매출·반응, 다음 전시 개선점","","국내MD,마케팅"]]],
+ ["12/24~31","휴무 주간",0,[["d11","12/24 담당자 휴가","","해외"],["d12","한국 브랜드 샘플 수령·검수, 12/31 확보 마감","","해외"],["d13","중국 2~3월 물량 확정 → 1/8까지 발주·결제","","해외"],["d14","2027 국내 입점 타깃 정리(29CM, 현대 HBYH 등) → 1월 제안","","국내MD,마케팅"],["d15","텍스타일 리테일러 신청 2곳(Lapuan Kankurit 후속 등)","","해외"]]]
+];
+const renderDays=(el,data)=>{$(el).innerHTML=data.map(([d,wd,k,items])=>{const ok=items.filter(i=>state[i[0]]).length;return `<div class="day${k?" k":""}"><h3><span><span class="num">${esc(d)}</span> ${esc(wd)}</span><span class="mute" data-c="${items.map(i=>i[0]).join(",")}">${ok}/${items.length}</span></h3><div class="prog"><i style="width:${Math.round(ok/items.length*100)}%"></i></div><ul class="ck">${items.map(([id,t,n,o])=>`<li><label><input type="checkbox" id="${id}"${state[id]?" checked":""}><span>${esc(t)}${who(o)}${n?`<small>${esc(n)}</small>`:""}</span></label></li>`).join("")}</ul></div>`}).join("")};
+renderDays("days",WEEK);renderDays("dec",DEC);
+document.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")return;state[c.id]=c.checked;save();const day=c.closest(".day");if(!day)return;const ids=day.querySelector("[data-c]").dataset.c.split(",");const ok=ids.filter(i=>state[i]).length;day.querySelector("[data-c]").textContent=ok+"/"+ids.length;day.querySelector(".prog i").style.width=Math.round(ok/ids.length*100)+"%"});
+
+/* master calendar */
+const CAL=[
+ ["2026-12-10","발렉스 방문·계약","브랜드","fix","Bitossi 외 상품 포함 협의"],
+ ["2026-12-10","카라비너 발주 마감(중국)","생산","check","완료 기록 없음"],
+ ["2026-12-11","출장 서류 준비 마감","출장","check","자체 마감. 신청 기록 없음"],
+ ["2026-12-11","전시 물량 사무실 도착, 유럽 회신 마감","전시","fix","자체 마감(11/24 보드)"],
+ ["2026-12-12","E&S 담당자 복귀","브랜드","fix","본 주문 출고일·USB-C 대체품 확인"],
+ ["2026-12-14","에코백 1,000장 도착 마감","생산","check","생산 완료 12/9, 운송 빠듯"],
+ ["2026-12-15","독립부스 공사 시작, 대형 화물차 진입일, 현장 사무국 개소","전시","fix","현장 안내서"],
+ ["2026-12-16","출입증 수령 10~18시, 조립부스 설치 8~20시","전시","fix","차량 16시 전 출차, 전기 16시 공급"],
+ ["2026-12-17","2026 홈·테이블데코페어 개막(~12/20) · 코엑스 C홀 CI101","전시","fix","목·금 10~18시, 토·일 10~19시"],
+ ["2026-12-17","디자인살롱 서울 컨퍼런스(~12/18)","전시","ref","참가사 30% 할인, 선택"],
+ ["2026-12-19","2027 전시 현장 참가 신청(~12/20 또는 12/21)","결정","dec","공문과 안내서 기간이 다름"],
+ ["2026-12-20","전시 종료, 당일 철거 24시까지","전시","fix",""],
+ ["2026-12-22","밀라노 숙소 예약, 파리 M&O 참석 결정","출장","plan","유럽 휴무 전"],
+ ["2026-12-24","유럽 연말 휴무(~1/1, 이탈리아는 1/6까지)","공급","fix","통상 일정"],
+ ["2026-12-31","한국 브랜드 샘플 확보 마감","출장","fix","출장 CRM"],
+ ["2027-01-08","중국 2~3월 물량 발주·결제 마감","생산","plan","춘절 역산"],
+ ["2027-01-10","Top Drawer 런던(~1/12)","해외 전시","ref","미러 브랜드 출품, 참관 안 함"],
+ ["2027-01-13","네이버 주문 인수인계 재확인","운영","fix","출장 부재 대비"],
+ ["2027-01-14","Maison&Objet 파리(~1/18)","해외 전시","dec","참석 여부 12/22 결정"],
+ ["2027-01-15","항공·좌석·여권 최종 확인, 초청자 항공·호텔 배정 확인","출장","fix","출장자 정보 확인"],
+ ["2027-01-15","2027 전시 계약금 40% 납부(현장 신청 시)","결정","check","'1월 중순'으로만 공지"],
+ ["2027-01-17","KE927 ICN 12:15 → MXP 18:05","출장","fix","3명 발권 완료"],
+ ["2027-01-20","ITA 초청 체류 시작(3박)","출장","check","적용 여부·날짜 확인 필요"],
+ ["2027-01-21","Milano Home(~1/24) · Fiera Milano Rho","해외 전시","fix","초청 방문, 배지 확인 필요"],
+ ["2027-01-22","Society Limonta 방문","브랜드","fix",""],
+ ["2027-01-25","KE928 MXP 20:05 → ICN 1/26 15:45","출장","fix",""],
+ ["2027-01-28","출장 감사 메일 발송","출장","plan","귀국 후 48시간 안"],
+ ["2027-01-29","Ambiente 프랑크푸르트(~2/2)","해외 전시","ref","공식 발표 확인"],
+ ["2027-01-31","HOUBI 빨간 ATLAS 출고, Salone 숙소·항공 예약","브랜드","plan","Salone 기간 숙박비 급등"],
+ ["2027-02-05","중국 춘절 공식 연휴(~2/13)","생산","fix","공장은 1월 넷째 주~2/20경 정지"],
+ ["2027-02-15","Anatole 양산 추가 발주","브랜드","plan","'2월'로만 기록"],
+ ["2027-02-24","서울리빙디자인페어 2027(예상)","전시","check","2027 일정 미공지. 신청 마감(10/31) 제출 여부 확인"],
+ ["2027-02-26","Society Limonta S/S27 2차 출고, 8주 판매율 점검","브랜드","fix","'2월 말'"],
+ ["2027-03-02","Sorekara 독점 갱신 조건 제안 시작","브랜드","plan","만기 4/15 역산"],
+ ["2027-03-15","Kaan 2차 오더, Salone 미팅 예약 마감","브랜드","plan","Kaan은 '3~4월'"],
+ ["2027-03-31","더 메종 조기신청 할인 마감","결정","fix","현장 신청 안 했을 때만 해당"],
+ ["2027-04-13","Salone del Mobile + Euroluce(~4/18) · Fiera Milano Rho","해외 전시","fix","참관 여부 1월 결정"],
+ ["2027-04-15","Sorekara 독점 계약 갱신일","브랜드","fix",""],
+ ["2027-04-15","더 메종 출품 물량 발주 마감","전시","plan","유럽 리드타임 6~8주 역산"],
+ ["2027-05-20","더 메종 반출 리스트·인쇄물 확정","전시","plan",""],
+ ["2027-06-03","2027 더 메종(~6/6) · 세텍 전관","전시","dec","참가 여부 12/16 결정"]
+];
+$("cal").querySelector("tbody").innerHTML=CAL.map(([d,t,c,s,n])=>{const n2=dd(d);return `<tr class="${n2<0?"past":(s==="dec"||(n2>=0&&n2<=7))?"key":""}"><td class="d" data-l="날짜">${d.slice(2).replace(/-/g,".")} <span class="mute">${dtag(n2)}</span></td><td data-l="일정">${esc(t)}</td><td data-l="구분">${esc(c)}</td><td data-l="상태">${pill(s)}</td><td data-l="메모">${esc(n)}</td></tr>`}).join("");
+
+/* fair status */
+const COLS=["목적·성과","브랜드·상품","선정 기준","샘플·재고","부스 디자인","신청·참가비","운송·통관","항공·숙소","브랜드 미팅","바이어 미팅","홍보","후속 영업"];
+const FAIRS=[
+ ["코엑스 홈·테이블데코페어 12/17~20",["done","doing","done","doing","done","done","doing","na","doing","check","doing","todo"]],
+ ["Milano Home 1/21~24(초청 방문)",["doing","todo","check","todo","na","check","na","doing","doing","check","na","todo"]],
+ ["파리 M&O 1/14~18",["dec","na","na","na","na","dec","na","dec","dec","na","na","na"]],
+ ["서울리빙디자인페어 2027",["done","doing","done","check","doing","check","na","na","na","check","todo","todo"]],
+ ["2027 더 메종 6/3~6",["dec","todo","todo","todo","todo","dec","na","na","na","todo","todo","todo"]],
+ ["Salone·Euroluce 4/13~18(참관)",["plan","na","na","na","na","todo","na","todo","todo","na","na","todo"]]
+];
+const sk=k=>k==="na"?`<span class="mute">해당 없음</span>`:k==="dec"?pill("dec"):pill(k);
+$("fairtbl").innerHTML=`<thead><tr><th>전시</th><th>진행률</th>${COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${FAIRS.map(([n,v])=>{const a=v.filter(k=>k!=="na");const sc=a.reduce((s,k)=>s+(k==="done"?1:k==="doing"?.5:0),0);const pc=a.length?Math.round(sc/a.length*100):0;return `<tr><td><b>${esc(n)}</b></td><td class="d">${pc}%<div class="prog" style="width:70px"><i style="width:${pc}%"></i></div></td>${v.map(k=>`<td>${sk(k)}</td>`).join("")}</tr>`}).join("")}</tbody>`;
+const FN=[
+ ["코엑스 12월","목적: 첫 오프라인 노출, 현장 판매(11/25 매출 시나리오 기준), 2027 주력 상품 선별. 남은 핵심: 반출·토스(국내MD), 근무표(총괄), 바이어 상담 기록 양식(해외). 출품은 23개 브랜드, 존 A~E 구성 그대로."],
+ ["밀라노 1월","보여줄 것: HLDYS 큐레이션(디자인·소재·제작 방식) 영문 소개서, 부스 사진, 새 로고 명함. 만날 곳: Society Limonta(확정), Bitossi 공장, Arrakis(E&S 다음 오더·Tecnolumen·아시아 브랜드 자료), 텍스타일 신규(Milano Home 2027에 홈텍스타일 존 신설)."],
+ ["서울리빙디자인페어","10/16 전시계획서(조립 2부스, Bay A 리빙 오브제 / Bay B Wear·Acc·Bag)는 있지만 10/31 신청서를 냈는지, 배정됐는지 기록이 없습니다. 참가라면 2월 말 개최 기준 1월 중순에 물량 발주가 필요해서 밀라노 출장과 겹칩니다."]
+];
+$("fairnotes").innerHTML=FN.map(([h,t])=>`<div class="opt"><h3>${esc(h)}</h3><p style="font-size:14.5px">${esc(t)}</p></div>`).join("");
+
+/* brands */
+const BR=[
+ ["Established & Sons","Tiki 20개 입고(12/4), 본 주문 1~2월 출고","USB-C 누락분 대체, 본 주문 입고 후 KC 표기·네이버 등록, 밀라노에서 다음 오더 논의","USB-C 발송일, 본 주문 출고일, 결제 처리 여부(확인 필요), KC·UN38.3","12/12(담당자 복귀)","높음"],
+ ["VITO(S)","확인 필요: 기존 기록에 없음","무엇을 국내 전시·소개하는지 정리","브랜드 정식 명칭·담당자. 코엑스 D홀 출품사 'VITO'와 같은 곳인지","12/16","확인 필요"],
+ ["Bitossi","21종 등록 완료, 통관 완료(11/11)","12/10 발렉스 계약(다른 상품 포함), 밀라노 공장 방문 일정","공장 방문 가능 날짜(1/19 제안), 추가 매입 없이 디자이너 소구 자료","12/10 · 12/22","높음"],
+ ["Kaan","6상품 등록 완료, 1차 완료","2차 오더 준비(2027 3~4월)","2차 오더 일정, 신상 라인, 밀라노 미팅 대상 여부","2/28","보통"],
+ ["SOREKARA","리오더 진행, Weekly Clock 신규 100개 도착(미검수), 박람회 이벤트 확정","검수, 커스텀 에디션(빨간 시곗바늘) 견적, 독점 갱신","특별판 견적·수량, 박스·설명서 견적, 갱신 조건","검수 12/11 · 갱신 4/15","높음"],
+ ["Mifuko","수입·관부가세 납부 완료(11/19)","판매가 확정·네이버 등록(13상품 20 SKU), 박람회 판매가","관세 반영 원가로 판매가 확정(내부)","12/11","높음"],
+ ["Eat My Socks","11/25 보고서: 환불 처리, 재고 0","재입고를 하는 건지 정리","재입고 여부·조건","확인 필요","확인 필요"],
+ ["DOIY","확인 필요: 기존 기록에 없음","입고·판매 계획 정리","거래 상태, 발주 여부","확인 필요","확인 필요"],
+ ["HOUBI","STILL LIFE 3색 입고(전시 전용 샘플 3개 판매 제외), VITA 리오더 45개, 빨간 ATLAS 1월 말","STILL LIFE 네이버 등록, 영문 플라이어 수령","출고일, 분할·합배송 여부","12/22","보통"],
+ ["LRNCE","확인 필요: 기존 기록에 없음","상품·디스플레이 건 정리","거래 상태","확인 필요","확인 필요"],
+ ["포르투갈 제조사(OEM/ODM)","포르투갈 사무국 메일(12/5), 담당자가 연락 예정","텍스타일 OEM/ODM 후보·조건 받기","제조사 리스트, MOQ, 샘플 비용, 리드타임","연락 오면 1주 안","보통"],
+ ["Solari","11/23 회신 후 무응답","팔로업 메일 + 전화, 2027 전시·팝업 겨냥","거래 조건, 본사 미팅 날짜(밀라노 출장 중 가능?)","12/10","높음"],
+ ["Kitsch Kiosk","송금 완료(11/25)","출고·도착 확인, 박람회 포함 여부","출고일, 송금증 수령 확인, 커스텀 디자인 사진","12/11","확인 필요"],
+ ["wb form","샘플 스툴 2개 스위스 통관 완료","12/15 수령, 본 물량 46개 수정 견적","운송비 조건, 인보이스 정정","12/15","보통"],
+ ["Eastern Edition · Arrakis","12/7 Zoom 진행","벤더 역할 분담 정리, 밀라노 자료 1/9 취합 → 1/12 전달","여행 일정, 수출 조건, 신규 브랜드 검토","1/12","높음"],
+ ["unplain","국내 미진출, 조건 회신 받음","화장품 수입 요건 검토 후 진행 여부","수입에 필요한 서류","박람회 후","보통"],
+ ["Lehni(스위스)","영상통화 예정","통화","거래 조건, 리드타임","12/11","보통"]
+];
+const pr=p=>p==="높음"?pill("todo").replace("미착수","높음"):p==="확인 필요"?pill("check"):`<span class="pill p-ref">${p}</span>`;
+$("brandtbl").querySelector("tbody").innerHTML=BR.map(r=>`<tr><td data-l="브랜드"><b>${esc(r[0])}</b></td><td data-l="현재 단계">${esc(r[1])}</td><td data-l="남은 업무">${esc(r[2])}</td><td data-l="확인할 것">${esc(r[3])}</td><td data-l="마감" class="d">${esc(r[4])}</td><td data-l="우선순위">${pr(r[5])}</td></tr>`).join("");
+
+/* trip */
+const TR=[
+ ["항공","KE927 1/17(일) 12:15 ICN T2 → 18:05 MXP T1 · KE928 1/25(월) 20:05 MXP → 1/26 15:45 ICN","fix","출장자 좌석·여권 정보 확인 · 해외"],
+ ["숙소","1/17~1/25 8박 필요. ITA 초청 3박(1/20부터)이 맞으면 자비 5박","todo","12/14 초청 담당에게 날짜 확인 → 12/22 예약 · 해외"],
+ ["전시","Milano Home 1/21~24, Fiera Milano Rho(M1 Rho Fiera역). 4개 관: Mood·Vibes(향·텍스타일)·WOW·Taste","check","초청 배지·등록 확인, Meet&Coffee(매일 아침 바이어 라운지) 신청 · 해외"],
+ ["브랜드 미팅","Society Limonta 1/22 확정. Bitossi 공장, Lorenzi Milano, Arrakis는 날짜 미정","doing","1/8까지 미팅 확정 메일 · 해외"],
+ ["한국 브랜드 샘플","Arrakis와 유럽 바이어에게 보여줄 샘플. 목록 비어 있음","todo","12/11 요청 → 12/31 확보, 수하물 반출 확인 · 해외"],
+ ["지참 자료","영문 소개서(10/30), 새 로고 명함, 코엑스 부스 사진, 발주 조건표","check","명함 인쇄 여부 확인, 부스 사진은 12/16 촬영분 · 마케팅"],
+ ["이동","말펜사 → 시내(숙소 위치에 따라), Bitossi 공장은 피렌체 인근이라 고속열차 + 차량으로 하루","check","공장 방문일 정해지면 열차 예약 · 해외"],
+ ["예산","기록 없음","check","항공 외 숙박·이동·샘플 구매 한도 정하기 · 총괄"],
+ ["부재 대비","1/17~1/25 네이버 주문, 중국 발주, 유럽 회신","plan","1/13 인수인계 재확인, 메일 부재 안내 · 국내MD"]
+];
+$("triptbl").querySelector("tbody").innerHTML=TR.map(r=>`<tr><td data-l="항목"><b>${esc(r[0])}</b></td><td data-l="내용">${esc(r[1])}</td><td data-l="상태">${pill(r[2])}</td><td data-l="다음 액션">${esc(r[3])}</td></tr>`).join("");
+const IT=[
+ ["1/17 일","인천 출발 12:15","18:05 말펜사 도착, 숙소 이동","확정"],
+ ["1/18 일","시차 적응","밀라노 편집숍·리테일 조사(Lorenzi 등)","제안"],
+ ["1/19 월","Bitossi 공장(피렌체 인근)","공장 미팅 후 밀라노 복귀","제안 · 공장 확인 필요"],
+ ["1/20 화","Arrakis 미팅","한국 브랜드 샘플 소개, E&S 다음 오더","제안 · 초청 3박 시작일"],
+ ["1/21 목","Milano Home 개막, Meet&Coffee","Vibes관 텍스타일 집중","전시"],
+ ["1/22 금","Milano Home","Society Limonta 방문","확정"],
+ ["1/23 토","Milano Home: WOW·Taste관","신규 브랜드 명함·카탈로그 정리","전시"],
+ ["1/24 일","Milano Home 마지막 날","후속 리스트 정리","전시"],
+ ["1/25 월","예비 미팅·쇼핑 샘플 수하물 정리","20:05 말펜사 출발","확정"]
+];
+$("itin").querySelector("tbody").innerHTML=IT.map(r=>`<tr><td data-l="날짜" class="d">${esc(r[0])}</td><td data-l="오전">${esc(r[1])}</td><td data-l="오후">${esc(r[2])}</td><td data-l="비고"><span class="mute">${esc(r[3])}</span></td></tr>`).join("");
+const MOP=[
+ ["A. 밀라노만 간다","권장",1,["추가 비용 없음, 예약 그대로","M&O 출품사 목록으로 사전 메일 미팅을 대신하고, 미러 브랜드(Hall 7)는 화상으로","9월 M&O(9/9~13)를 정식 참관 목표로","1월에 박람회 후속, 춘절 발주, 2027 계약금이 몰려 있어 4명 팀에 맞음"]],
+ ["B. 1명만 파리에 먼저","대안",0,["1/13 출국 → 1/14~16 M&O → 1/17 밀라노 합류","그 1명의 KE927 구간 변경 비용, 파리 3박(M&O 기간 성수기), 파리→밀라노 이동 추가","그 사람은 1/13~1/26 14일 부재","12/22까지 정해야 숙소를 잡을 수 있음"]],
+ ["C. 둘 다 전원","비권장",0,["출장 13~14일에 3명 부재","박람회 후속 연락, 중국 1/8 발주 마감, 계약금 납부와 정면으로 겹침","항공 3장 모두 변경"]]
+];
+$("moopts").innerHTML=MOP.map(([h,t,r,l])=>`<div class="opt${r?" rec":""}"><h3>${esc(h)}<span class="pill ${r?"p-done":"p-ref"}">${t}</span></h3><ul>${l.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
+
+/* roadmap */
+const RM=[
+ ["1","월",["<b>1/8</b> 중국 2~3월 물량 발주·결제(춘절)","1/4~1/8 유럽 복귀: 전시 후속 조건 확정, 텍스타일 2곳 테스트 발주","1/9 밀라노 자료 취합 → 1/12 Arrakis 전달","<b>1월 중순</b> 2027 전시 계약금 40%(현장 신청 시)","1/17~25 밀라노 출장, 1/28 감사 메일","<b>1/31</b> Salone 참관 결정 + 숙소·항공 예약","국내: 29CM·현대 HBYH 입점 제안서 발송(국내MD·마케팅)"]],
+ ["2","월",["중국 공장 정지(1월 넷째 주~2/20경): 신규 발주 없음","Anatole 양산 추가 발주","밀라노에서 찾은 신규 브랜드 샘플 요청·조건 협의","텍스타일 테스트 물량 입고·판매, 팝업 제안","2월 말 Society Limonta 2차, 8주 판매율 점검 → 리오더·탈락","서울리빙디자인페어 참가 시 2월 말 개최(일정 확인 필요)","자사몰: 도메인·결제수단 확정(제안)"]],
+ ["3","월",["<b>3/2</b> Sorekara 독점 갱신 조건 제안 시작(만기 4/15)","Kaan 2차 오더(3~4월)","<b>3/15</b> Salone 미팅 예약 마감","<b>3/31</b> 더메종 조기신청 할인 마감(현장 신청 안 했을 때)","2월 샘플 받은 신규 브랜드 첫 발주 → 더메종 전에 입고","국내 입점 미팅, 첫 편집숍 입점 목표"]],
+ ["4","월",["<b>4/13~18</b> Salone·Euroluce 참관(조명·가구 앵커 브랜드)","<b>4/15</b> Sorekara 갱신","<b>4/15</b> 더메종 출품 물량 발주 마감(유럽 6~8주)","Salone 후속 메일 1주 안"]],
+ ["5","월",["더메종 부스 구성·반출 리스트·인쇄물 확정(5/20)","초청장·사전 홍보 D-30 시작","Salone에서 찾은 브랜드 샘플 도착·검수","상반기 판매 리뷰: 브랜드별 매출, 탈락 후보"]],
+ ["6","월",["<b>6/3~6</b> 2027 더 메종(세텍), 참가 시","전시 후 바이어 DB·후속 영업","하반기 계획: M&O 9월(9/9~13), 홈·테이블데코페어 12/23~26(조기신청 8/31)","3daysofdesign·Interior Lifestyle Tokyo 참관 여부(통상 6월)"]]
+];
+$("rm").innerHTML=RM.map(([m,u,l])=>`<div class="mo"><h3><span class="num">${m}</span>${u}</h3><ul>${l.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("");
+
+/* scout */
+const SC=[
+ ["Maison&Objet Paris 9월","2027.9.9~13 · 파리 Nord Villepinte","홈데코·텍스타일·테이블웨어를 한 곳에서 볼 수 있음. 1월을 건너뛴다면 정식 참관 1순위","9월 참관(권장)"],
+ ["Heimtextil","통상 1월 · 프랑크푸르트(확인 필요)","텍스타일 1순위 방향과 포르투갈 OEM/ODM 후보를 한 번에 볼 수 있음. 2027 1월은 밀라노와 겹쳐 2028 검토","2028 후보"],
+ ["Ambiente","2027.1.29~2.2 · 프랑크푸르트","테이블웨어·키친·기프트 최대 규모. 밀라노 귀국 직후라 이번에는 무리","패스"],
+ ["Formex","통상 1월·8월 · 스톡홀름(확인 필요)","북유럽 텍스타일·인테리어(Klippan Yllefabrik 등 소싱 후보와 맞음)","8월 후보"],
+ ["3daysofdesign","통상 6월 · 코펜하겐(확인 필요)","덴마크 브랜드 쇼룸 중심(Kay Bojesen·Raawii 등 앵커 후보)","검토"],
+ ["Interior Lifestyle Tokyo","통상 6월 · 도쿄(확인 필요)","일본 공예·생활도구(Sorekara·MORI KOUGEI 라인 확장). 가깝고 짧게 다녀올 수 있음","검토"],
+ ["Top Drawer","2027.1.10~12 · 런던","영국 디자인 기프트. 미러 브랜드 출품, 이번에는 해당 없음","패스"]
+];
+$("scouttbl").querySelector("tbody").innerHTML=SC.map(r=>`<tr><td data-l="전시"><b>${esc(r[0])}</b></td><td data-l="날짜·장소" class="d" style="white-space:normal">${esc(r[1])}</td><td data-l="왜 맞는가">${esc(r[2])}</td><td data-l="권장">${esc(r[3])}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
